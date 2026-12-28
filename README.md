@@ -29,6 +29,9 @@ Dự án học phần **Học máy – HK1, năm học 2026–2027** (Đề tài
 │   └── reports/
 │       └── report_summary.md     # Báo cáo tổng hợp đầy đủ KT1–KT4
 ├── main.py                       # Điểm chạy duy nhất tái lập toàn bộ quy trình (seed=42)
+├── app.py                        # Web server demo tương tác (thư viện chuẩn Python, không cần cài thêm)
+├── web/
+│   └── index.html                # Giao diện web demo (gợi ý mua kèm, tra cứu luật, benchmark, biểu đồ)
 ├── requirements.txt              # Danh sách thư viện Python
 ├── CONTRIBUTION_LOG.md           # Bảng phân công & nhật ký đóng góp
 └── Tiêu chí chấm.txt             # Bộ tiêu chí đánh giá của học phần
@@ -48,6 +51,11 @@ Dự án học phần **Học máy – HK1, năm học 2026–2027** (Đề tài
    ```bash
    python main.py
    ```
+4. **Chạy web demo tương tác (gợi ý sản phẩm mua kèm trực tiếp):**
+   ```bash
+   python app.py
+   ```
+   Sau đó mở trình duyệt tại `http://localhost:8000` (tự động mở trình duyệt, không cần cài thêm thư viện web).
 
 ## Tóm tắt kết quả chính (`seed = 42`)
 

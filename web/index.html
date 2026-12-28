@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Phân tích Giỏ hàng | Online Retail – Đề tài 23</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #10b981;
+      --accent-soft: #ecfdf5;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+      color: #fff;
+      padding: 28px 20px 24px;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.16);
+    }
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: #dbeafe; font-size: 14px; max-width: 720px; }
+    .team-box {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      min-width: 240px;
+    }
+    .team-box strong { color: #fff; }
+    .team-box div { color: #e2e8f0; margin-top: 2px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .kpi {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 24px; font-weight: 800; color: var(--primary-dark); margin: 4px 0 2px; }
+    .kpi-sub { font-size: 12px; color: var(--accent); font-weight: 600; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 22px 0 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: var(--primary-soft); border-color: #bfdbfe; color: var(--primary-dark); }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25); }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 18px; margin-bottom: 6px; }
+    .card-desc { color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+
+    .demo-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) { .demo-layout { grid-template-columns: 1fr; } }
+
+    .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    input[type="text"], input[type="search"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-ghost { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: #e2e8f0; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { background: #dbeafe; }
+
+    .cart-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; padding: 10px; background: var(--surface-alt); border-radius: 10px; margin: 12px 0; }
+    .cart-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .cart-item button {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .cart-item button:hover { color: #fff; }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .slider-label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+    .rec-list { display: flex; flex-direction: column; gap: 10px; }
+    .rec-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .rec-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .rec-why { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .rec-metrics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .pill-blue { background: var(--primary-soft); color: var(--primary-dark); }
+    .pill-green { background: var(--accent-soft); color: #047857; }
+    .pill-amber { background: #fef3c7; color: #b45309; }
+    .pill-red { background: #fee2e2; color: #b91c1c; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 14px;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      font-size: 13.5px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-alt); font-weight: 700; color: #334155; position: sticky; top: 0; white-space: nowrap; }
+    tr:hover td { background: #f8fafc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .filters-bar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 780px) { .filters-bar { grid-template-columns: 1fr 1fr; } }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .fig-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .fig-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1); }
+    .fig-card img { width: 100%; height: 220px; object-fit: contain; background: #fff; padding: 8px; border-bottom: 1px solid var(--border); }
+    .fig-body { padding: 12px 14px; }
+    .fig-title { font-size: 14px; font-weight: 700; margin: 4px 0; }
+    .fig-note { font-size: 12.5px; color: var(--muted); }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-inner {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 1040px;
+      max-height: 92vh;
+      overflow: auto;
+      padding: 16px;
+      position: relative;
+    }
+    .modal-inner img { max-width: 100%; max-height: 75vh; display: block; margin: 0 auto; }
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      width: 32px;
+      height: 32px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="hero-top">
+        <div>
+          <span class="badge">Học máy · HK1 2026–2027 · Đề tài 23</span>
+          <h1>Phân tích Giỏ hàng &amp; Gợi ý Sản phẩm Mua kèm</h1>
+          <p class="subtitle">
+            Hệ thống khai phá luật kết hợp trên bộ dữ liệu <strong>Online Retail (UCI)</strong> — cài đặt
+            <strong>Apriori</strong> thuần Python, <strong>FP-Growth</strong> (<code>mlxtend</code>) và <strong>ECLAT</strong> (TID-bitset),
+            đánh giá tổng quát hóa trên tập kiểm tra tương lai.
+          </p>
+        </div>
+        <div class="team-box">
+          <strong>Nhóm thực hiện (2 SV)</strong>
+          <div>1. Trần Văn Thực · DTC235200734</div>
+          <div>2. Nguyễn Đức An Bình · DTC235200066</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi"><div class="kpi-label">Dòng dữ liệu sạch</div><div class="kpi-value">...</div><div class="kpi-sub">Từ 541.909 dòng gốc</div></div>
+        <div class="kpi"><div class="kpi-label">Hóa đơn Train / Test</div><div class="kpi-value">...</div><div class="kpi-sub">Chia 80/20 theo thời gian</div></div>
+        <div class="kpi"><div class="kpi-label">Số luật kết hợp tối ưu</div><div class="kpi-value">...</div><div class="kpi-sub">min_sup=1.5%, min_conf=55%</div></div>
+        <div class="kpi"><div class="kpi-label">Lift TB (Train → Test)</div><div class="kpi-value">...</div><div class="kpi-sub">So với Baseline 1.81</div></div>
+        <div class="kpi"><div class="kpi-label">Tổng quát hóa Test</div><div class="kpi-value">...</div><div class="kpi-sub">Tỷ lệ giữ Test Lift &gt; 1</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="demo">Gợi ý mua kèm (Demo trực tiếp)</button>
+      <button class="tab-btn" data-tab="rules">Khám phá luật kết hợp</button>
+      <button class="tab-btn" data-tab="metrics">So sánh mô hình &amp; Hiệu năng</button>
+      <button class="tab-btn" data-tab="gallery">Biểu đồ trực quan (12 hình)</button>
+    </nav>
+
+    <!-- TAB 1: LIVE DEMO -->
+    <section id="tab-demo" class="panel active">
+      <div class="demo-layout">
+        <div class="card">
+          <h2>Giỏ hàng mô phỏng</h2>
+          <p class="card-desc">Chọn 1 hoặc nhiều sản phẩm để hệ thống đề xuất sản phẩm thường được mua kèm dựa trên 271 luật thực tế đã học.</p>
+
+          <div class="search-row">
+            <input type="text" id="productInput" list="productList" placeholder="Nhập hoặc chọn tên sản phẩm..." />
+            <datalist id="productList"></datalist>
+            <button class="btn btn-primary" id="addProductBtn">Thêm</button>
+          </div>
+
+          <div style="font-size:12.5px;font-weight:600;color:var(--muted);">Gợi ý chọn nhanh sản phẩm tiêu biểu:</div>
+          <div class="chips" id="quickPicks"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+            <strong style="font-size:13.5px;">Sản phẩm trong giỏ (<span id="cartCount">0</span>)</strong>
+            <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px;" id="clearCartBtn">Xóa giỏ</button>
+          </div>
+          <div class="cart-list" id="cartList"></div>
+
+          <div class="sliders">
+            <div>
+              <div class="slider-label"><span>Lift tối thiểu</span><span id="liftSliderVal">1.2</span></div>
+              <input type="range" id="liftSlider" min="1.2" max="20" step="0.2" value="1.2" />
+            </div>
+            <div>
+              <div class="slider-label"><span>Confidence tối thiểu</span><span id="confSliderVal">55%</span></div>
+              <input type="range" id="confSlider" min="0.55" max="0.90" step="0.01" value="0.55" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Đề xuất sản phẩm mua kèm</h2>
+          <p class="card-desc" id="recSubtitle">Sắp xếp giảm dần theo chỉ số Lift (độ nâng xác suất mua cùng so với ngẫu nhiên).</p>
+          <div id="recResults" class="rec-list">
+            <div class="empty">Hãy thêm ít nhất một sản phẩm vào giỏ để xem gợi ý mua kèm.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RULES EXPLORER -->
+    <section id="tab-rules" class="panel">
+      <div class="card">
+        <h2>Bảng tra cứu luật kết hợp (KT3 tối ưu)</h2>
+        <p class="card-desc">Tìm kiếm, lọc theo Lift/Confidence và đối chiếu kết quả giữa tập Train (80% sớm) và Test (20% tương lai).</p>
+
+        <div class="filters-bar">
+          <input type="search" id="ruleSearch" placeholder="Tìm sản phẩm (VD: TEACUP, CHARLOTTE, BAG, BOWL)..." />
+          <select id="ruleSort">
+            <option value="lift">Sắp xếp: Lift (cao → thấp)</option>
+            <option value="confidence">Sắp xếp: Confidence (cao → thấp)</option>
+            <option value="support">Sắp xếp: Support (cao → thấp)</option>
+            <option value="test_lift">Sắp xếp: Test Lift (cao → thấp)</option>
+          </select>
+          <select id="ruleMinLift">
+            <option value="0">Tất cả Lift</option>
+            <option value="5">Lift ≥ 5</option>
+            <option value="10">Lift ≥ 10</option>
+            <option value="15">Lift ≥ 15</option>
+          </select>
+          <select id="ruleGenFilter">
+            <option value="all">Tất cả trạng thái Test</option>
+            <option value="true">Giữ vững (Test Lift &gt; 1)</option>
+            <option value="false">Suy giảm trên Test</option>
+          </select>
+        </div>
+
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Hiển thị <strong id="ruleCountShown">0</strong> luật</div>
+        <div class="table-wrap" style="max-height:540px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Vế trái (Nếu mua)</th>
+                <th>Vế phải (Thường mua kèm)</th>
+                <th class="num">Support</th>
+                <th class="num">Confidence</th>
+                <th class="num">Lift (Train)</th>
+                <th class="num">Lift (Test)</th>
+                <th class="num">Conviction</th>
+                <th>Tổng quát</th>
+              </tr>
+            </thead>
+            <tbody id="rulesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: METRICS & BENCHMARK -->
+    <section id="tab-metrics" class="panel">
+      <div class="card">
+        <h2>So sánh tổng thể: Baseline → KT2 → KT3</h2>
+        <p class="card-desc">Đánh giá trên cùng cách chia thời gian 80/20 tại thị trường United Kingdom.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mô hình</th>
+                <th class="num">min_sup</th>
+                <th class="num">min_conf</th>
+                <th class="num">Số luật</th>
+                <th class="num">Conf TB (Train)</th>
+                <th class="num">Lift TB (Train)</th>
+                <th class="num">Lift TB (Test)</th>
+                <th class="num">Tổng quát Test</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Benchmark thuật toán: Thời gian chạy &amp; Bộ nhớ đỉnh</h2>
+        <p class="card-desc">Tất cả 4 cài đặt cho ra số lượng tập phổ biến <strong>khớp 100%</strong> ở mọi ngưỡng (VD: 217 tập ở min_support = 3%). ECLAT (TID-bitset) đạt tốc độ và bộ nhớ tối ưu nhất.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thuật toán</th>
+                <th class="num">min_support</th>
+                <th class="num">Số tập phổ biến</th>
+                <th class="num">Thời gian (giây)</th>
+                <th class="num">Bộ nhớ đỉnh (MB)</th>
+              </tr>
+            </thead>
+            <tbody id="benchmarkBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Nghiên cứu Ablation (KT3)</h2>
+          <p class="card-desc">Loại mã phí ship xóa sạch 14 luật giả; thị trường nhỏ (France/Germany) quá khớp rõ rệt.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cấu hình</th>
+                  <th class="num">Luật</th>
+                  <th class="num">Lift Test</th>
+                  <th class="num">Tổng quát</th>
+                  <th class="num">Phí ship</th>
+                </tr>
+              </thead>
+              <tbody id="ablationBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Quy trình làm sạch dữ liệu (KT1)</h2>
+          <p class="card-desc">Từ 541.909 dòng giao dịch gốc còn 520.998 dòng sạch phục vụ khai phá.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bước xử lý</th>
+                  <th class="num">Số dòng</th>
+                  <th class="num">Hóa đơn</th>
+                  <th class="num">Sản phẩm</th>
+                </tr>
+              </thead>
+              <tbody id="cleaningBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GALLERY -->
+    <section id="tab-gallery" class="panel">
+      <div class="card">
+        <h2>Thư viện biểu đồ thực nghiệm (nhấn vào hình để phóng to)</h2>
+        <div class="chips" id="galleryFilters">
+          <button class="chip active" data-group="all">Tất cả (12)</button>
+          <button class="chip" data-group="Luật kết hợp">Luật kết hợp</button>
+          <button class="chip" data-group="Hiệu năng">Hiệu năng</button>
+          <button class="chip" data-group="Tối ưu hóa">Tối ưu hóa</button>
+          <button class="chip" data-group="EDA">EDA</button>
+        </div>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal" id="imgModal">
+    <div class="modal-inner">
+      <button class="modal-close" id="modalClose" aria-label="Đóng">&times;</button>
+      <img id="modalImg" src="" alt="" />
+      <div style="margin-top:10px;text-align:center;">
+        <strong id="modalTitle"></strong>
+        <div id="modalNote" style="font-size:13px;color:var(--muted);margin-top:4px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      data: null,
+      cart: ["PINK REGENCY TEACUP AND SAUCER"],
+      galleryGroup: "all",
+    };
+
+    const fmtNum = (n) => Number(n).toLocaleString("vi-VN");
+    const fmtPct = (v, d = 1) => (v == null || v === "" || Number.isNaN(Number(v))) ? "—" : (Number(v) * 100).toFixed(d) + "%";
+    const fmtF = (v, d = 2) => (v == null || v === "" || Number.isNaN(Number(v))) ? "—" : Number(v).toFixed(d);
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function renderKPIs(k) {
+      const html = [
+        ["Dòng dữ liệu sạch", fmtNum(k.clean_rows), `Từ ${fmtNum(k.raw_rows)} dòng gốc`],
+        ["Hóa đơn Train / Test", `${fmtNum(k.uk_train_invoices)} / ${fmtNum(k.uk_test_invoices)}`, "Chia 80/20 theo thời gian (UK)"],
+        ["Số luật kết hợp tối ưu", fmtNum(k.n_rules), `Lift cao nhất: ${k.max_lift}`],
+        ["Lift TB (Train → Test)", `${k.avg_lift_train.toFixed(2)} → ${k.avg_lift_test.toFixed(2)}`, "Vượt xa Baseline (1.81)"],
+        ["Tổng quát hóa Test", fmtPct(k.retention_rate, 1), "Tỷ lệ luật giữ Test Lift > 1"],
+      ].map(([l, v, s]) => `
+        <div class="kpi">
+          <div class="kpi-label">${esc(l)}</div>
+          <div class="kpi-value">${esc(v)}</div>
+          <div class="kpi-sub">${esc(s)}</div>
+        </div>`).join("");
+      document.getElementById("kpiGrid").innerHTML = html;
+    }
+
+    function renderCart() {
+      document.getElementById("cartCount").textContent = state.cart.length;
+      const box = document.getElementById("cartList");
+      if (!state.cart.length) {
+        box.innerHTML = `<span style="color:var(--muted);font-size:13px;">Chưa có sản phẩm nào trong giỏ.</span>`;
+        return;
+      }
+      box.innerHTML = state.cart.map((item, idx) => `
+        <span class="cart-item">${esc(item)}<button data-idx="${idx}" title="Xóa">&times;</button></span>
+      `).join("");
+      box.querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.cart.splice(Number(b.dataset.idx), 1);
+          renderCart();
+          fetchRecommendations();
+        });
+      });
+    }
+
+    function addToCart(name) {
+      const clean = name.trim().toUpperCase();
+      if (!clean || state.cart.includes(clean)) return;
+      state.cart.push(clean);
+      renderCart();
+      fetchRecommendations();
+    }
+
+    async function fetchRecommendations() {
+      const box = document.getElementById("recResults");
+      if (!state.cart.length) {
+        box.innerHTML = `<div class="empty">Hãy thêm ít nhất một sản phẩm vào giỏ để xem gợi ý mua kèm.</div>`;
+        return;
+      }
+      const minLift = document.getElementById("liftSlider").value;
+      const minConf = document.getElementById("confSlider").value;
+      const qs = new URLSearchParams({
+        items: state.cart.join("|"),
+        min_lift: minLift,
+        min_conf: minConf,
+      });
+      const res = await fetch("/api/recommend?" + qs.toString());
+      const json = await res.json();
+
+      if (!json.recommendations.length) {
+        box.innerHTML = `<div class="empty">Không tìm thấy luật mua kèm nào khớp ngưỡng hiện tại. Thử hạ slider Lift/Confidence hoặc thêm sản phẩm gợi ý nhanh.</div>`;
+        return;
+      }
+
+      box.innerHTML = json.recommendations.map((r) => `
+        <div class="rec-card">
+          <div>
+            <div class="rec-title">${esc(r.product)}</div>
+            <div class="rec-why">
+              Vì giỏ có: <strong>${esc(r.triggered_by.join(" + "))}</strong>
+              (xác suất mua kèm ${(r.confidence * 100).toFixed(1)}%, mạnh gấp <strong>${r.lift.toFixed(1)}×</strong> ngẫu nhiên)
+            </div>
+            <div class="rec-metrics">
+              <span class="pill pill-green">Lift Train: ${r.lift.toFixed(2)}</span>
+              ${r.test_lift != null ? `<span class="pill ${r.generalized ? "pill-green" : "pill-red"}">Lift Test: ${r.test_lift.toFixed(2)}</span>` : ""}
+              <span class="pill pill-blue">Conf: ${(r.confidence * 100).toFixed(1)}%</span>
+              <span class="pill pill-amber">Support: ${(r.support * 100).toFixed(2)}%</span>
+            </div>
+          </div>
+          <button class="btn btn-ghost" style="padding:6px 10px;font-size:12px;" data-add="${esc(r.product)}">+ Thêm</button>
+        </div>
+      `).join("");
+
+      box.querySelectorAll("button[data-add]").forEach((btn) => {
+        btn.addEventListener("click", () => addToCart(btn.dataset.add));
+      });
+    }
+
+    function renderRulesTable() {
+      const q = document.getElementById("ruleSearch").value.trim().toUpperCase();
+      const sortKey = document.getElementById("ruleSort").value;
+      const minLift = Number(document.getElementById("ruleMinLift").value);
+      const genFilter = document.getElementById("ruleGenFilter").value;
+
+      let rows = state.data.rules.filter((r) => {
+        if (r.lift < minLift) return false;
+        if (genFilter === "true" && r.generalized !== true) return false;
+        if (genFilter === "false" && r.generalized !== false) return false;
+        if (q && !(r.antecedents_text.toUpperCase().includes(q) || r.consequents_text.toUpperCase().includes(q))) return false;
+        return true;
+      });
+
+      rows.sort((a, b) => (Number(b[sortKey] ?? -1) - Number(a[sortKey] ?? -1)));
+      document.getElementById("ruleCountShown").textContent = rows.length;
+
+      document.getElementById("rulesTableBody").innerHTML = rows.slice(0, 150).map((r) => `
+        <tr>
+          <td>${esc(r.antecedents_text)}</td>
+          <td><strong>${esc(r.consequents_text)}</strong></td>
+          <td class="num">${fmtPct(r.support, 2)}</td>
+          <td class="num">${fmtPct(r.confidence, 1)}</td>
+          <td class="num"><strong>${fmtF(r.lift, 2)}</strong></td>
+          <td class="num">${fmtF(r.test_lift, 2)}</td>
+          <td class="num">${fmtF(r.conviction, 2)}</td>
+          <td>${r.generalized === true ? '<span class="pill pill-green">Đạt</span>' : r.generalized === false ? '<span class="pill pill-red">Giảm</span>' : '—'}</td>
+        </tr>`).join("");
+    }
+
+    function renderMetricsTables() {
+      document.getElementById("comparisonBody").innerHTML = state.data.comparison.map((r) => `
+        <tr>
+          <td><strong>${esc(r.Mo_Hinh)}</strong></td>
+          <td class="num">${r.min_support ? fmtPct(r.min_support, 1) : "—"}</td>
+          <td class="num">${r.min_confidence ? fmtPct(r.min_confidence, 0) : "—"}</td>
+          <td class="num">${fmtNum(r.So_Luat)}</td>
+          <td class="num">${fmtPct(r.Confidence_Train_TB, 1)}</td>
+          <td class="num">${fmtF(r.Lift_Train_TB, 3)}</td>
+          <td class="num">${r.Lift_Test_TB ? fmtF(r.Lift_Test_TB, 3) : "—"}</td>
+          <td class="num">${r.Ty_Le_Tong_Quat_Test ? fmtPct(r.Ty_Le_Tong_Quat_Test, 1) : "—"}</td>
+        </tr>`).join("");
+
+      document.getElementById("benchmarkBody").innerHTML = state.data.benchmark.map((r) => `
+        <tr>
+          <td><strong>${esc(r.Algorithm)}</strong></td>
+          <td class="num">${fmtPct(r.min_support, 1)}</td>
+          <td class="num">${fmtNum(r.n_itemsets)}</td>
+          <td class="num">${fmtF(r.time_sec, 3)}</td>
+          <td class="num">${fmtF(r.peak_mem_mb, 2)}</td>
+        </tr>`).join("");
+
+      document.getElementById("ablationBody").innerHTML = state.data.ablation.map((r) => `
+        <tr>
+          <td>${esc(r.Cau_Hinh)}</td>
+          <td class="num">${fmtNum(r.So_Luat)}</td>
+          <td class="num">${fmtF(r.Lift_Test_TB, 2)}</td>
+          <td class="num">${fmtPct(r.Ty_Le_Tong_Quat_Test, 1)}</td>
+          <td class="num">${Number(r.Luat_Chua_Phi_Ship) > 0 ? `<span class="pill pill-red">${r.Luat_Chua_Phi_Ship}</span>` : `<span class="pill pill-green">0</span>`}</td>
+        </tr>`).join("");
+
+      document.getElementById("cleaningBody").innerHTML = state.data.cleaning.map((r) => `
+        <tr>
+          <td>${esc(r.Buoc_Xu_Ly)}</td>
+          <td class="num">${fmtNum(r.So_Dong)}</td>
+          <td class="num">${fmtNum(r.So_Hoa_Don)}</td>
+          <td class="num">${fmtNum(r.So_San_Pham)}</td>
+        </tr>`).join("");
+    }
+
+    function renderGallery() {
+      const items = state.data.figures.filter((f) => state.galleryGroup === "all" || f.group === state.galleryGroup);
+      document.getElementById("galleryGrid").innerHTML = items.map((f) => `
+        <div class="fig-card" data-file="${esc(f.file)}" data-title="${esc(f.title)}" data-note="${esc(f.note)}">
+          <img src="/figures/${encodeURIComponent(f.file)}" alt="${esc(f.title)}" loading="lazy" />
+          <div class="fig-body">
+            <span class="pill pill-blue">${esc(f.group)}</span>
+            <div class="fig-title">${esc(f.title)}</div>
+            <div class="fig-note">${esc(f.note)}</div>
+          </div>
+        </div>`).join("");
+
+      document.querySelectorAll(".fig-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          document.getElementById("modalImg").src = "/figures/" + encodeURIComponent(card.dataset.file);
+          document.getElementById("modalTitle").textContent = card.dataset.title;
+          document.getElementById("modalNote").textContent = card.dataset.note;
+          document.getElementById("imgModal").classList.add("open");
+        });
+      });
+    }
+
+    async function init() {
+      const res = await fetch("/api/summary");
+      state.data = await res.json();
+
+      renderKPIs(state.data.kpis);
+
+      document.getElementById("productList").innerHTML = state.data.products
+        .map((p) => `<option value="${esc(p.name)}"></option>`).join("");
+
+      document.getElementById("quickPicks").innerHTML = state.data.quick_picks
+        .map((name) => `<button class="chip" data-pick="${esc(name)}">+ ${esc(name)}</button>`).join("");
+
+      document.querySelectorAll("#quickPicks .chip").forEach((c) => {
+        c.addEventListener("click", () => addToCart(c.dataset.pick));
+      });
+
+      document.getElementById("addProductBtn").addEventListener("click", () => {
+        const inp = document.getElementById("productInput");
+        addToCart(inp.value);
+        inp.value = "";
+      });
+      document.getElementById("productInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          addToCart(e.target.value);
+          e.target.value = "";
+        }
+      });
+      document.getElementById("clearCartBtn").addEventListener("click", () => {
+        state.cart = [];
+        renderCart();
+        fetchRecommendations();
+      });
+
+      const liftSlider = document.getElementById("liftSlider");
+      const confSlider = document.getElementById("confSlider");
+      liftSlider.addEventListener("input", () => {
+        document.getElementById("liftSliderVal").textContent = Number(liftSlider.value).toFixed(1);
+        fetchRecommendations();
+      });
+      confSlider.addEventListener("input", () => {
+        document.getElementById("confSliderVal").textContent = Math.round(Number(confSlider.value) * 100) + "%";
+        fetchRecommendations();
+      });
+
+      ["ruleSearch", "ruleSort", "ruleMinLift", "ruleGenFilter"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderRulesTable);
+        document.getElementById(id).addEventListener("change", renderRulesTable);
+      });
+
+      document.querySelectorAll("#galleryFilters .chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#galleryFilters .chip").forEach((b) => {
+            b.style.background = "";
+            b.style.color = "";
+          });
+          btn.style.background = "var(--primary)";
+          btn.style.color = "#fff";
+          state.galleryGroup = btn.dataset.group;
+          renderGallery();
+        });
+      });
+
+      document.getElementById("modalClose").addEventListener("click", () => document.getElementById("imgModal").classList.remove("open"));
+      document.getElementById("imgModal").addEventListener("click", (e) => {
+        if (e.target.id === "imgModal") e.target.classList.remove("open");
+      });
+
+      renderCart();
+      fetchRecommendations();
+      renderRulesTable();
+      renderMetricsTables();
+      renderGallery();
+    }
+
+    init();
+  </script>
+</body>
+</html>
