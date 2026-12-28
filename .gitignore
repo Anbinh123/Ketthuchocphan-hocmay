@@ -1,0 +1,18 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Raw large dataset (README has download link)
+data/raw/*.xlsx
+data/raw/*.csv
+
+# OS junk
+.DS_Store
+Thumbs.db
