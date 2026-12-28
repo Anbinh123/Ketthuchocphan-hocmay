@@ -1,0 +1,4 @@
+Mo_Hinh,min_support,min_confidence,So_Luat,Confidence_Train_TB,Lift_Train_TB,Lift_Test_TB,Ty_Le_Tong_Quat_Test
+Baseline (Ghép cặp top-10 phổ biến),,,90,0.18518045025549534,1.8137744162566962,,
+KT2 - FP-Growth (cấu hình ban đầu),0.02,0.3,335,0.4918526441446709,7.878353681521893,11.336444959738735,0.9970149253731343
+KT3 - FP-Growth (tối ưu trên Train CV),0.015,0.55,271,0.6542241763470943,9.521667275991327,13.586629579704587,0.981549815498155

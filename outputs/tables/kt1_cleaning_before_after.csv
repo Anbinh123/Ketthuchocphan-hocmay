@@ -1,0 +1,8 @@
+Buoc_Xu_Ly,So_Dong,So_Hoa_Don,So_San_Pham,Ly_Do
+0. Dữ liệu gốc,541909,25900,4223,Chưa xử lý
+1. Xóa bản ghi trùng,536641,25900,4223,Tránh nhân đôi tần suất sản phẩm trong giỏ
+2. Xóa thiếu/lỗi Description,536574,25833,4181,Loại bỏ NaN và ghi chú lỗi bắt đầu bằng '?'
+3. Xóa hóa đơn hủy ('C'),527323,21997,4165,Chỉ giữ giao dịch mua thành công
+4. Giữ Quantity>0 & UnitPrice>0,524878,19960,4015,"Loại bỏ trả hàng, hàng tặng, điều chỉnh kho"
+5. Loại mã phi sản phẩm,522504,19773,3994,Tránh luật giả liên quan đến phí vận chuyển/chiết khấu
+7. Giữ giỏ >= 2 SP,520998,18273,3987,Giỏ 1 sản phẩm không thể sinh luật kết hợp A -> B

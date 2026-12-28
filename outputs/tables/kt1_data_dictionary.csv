@@ -1,0 +1,9 @@
+Ten_Cot,Kieu_Du_Lieu,Y_Nghia
+InvoiceNo,object (string),Mã hóa đơn 6 chữ số; tiền tố 'C' biểu thị hóa đơn bị hủy/trả hàng.
+StockCode,object (string),Mã định danh duy nhất cho từng mặt hàng/sản phẩm.
+Description,object (string),Tên mô tả sản phẩm (có thể bị thiếu hoặc viết hoa/thường lẫn lộn).
+Quantity,int64,Số lượng sản phẩm trong mỗi dòng giao dịch (âm nếu là trả/hủy hàng).
+InvoiceDate,datetime64,Ngày và giờ phát sinh giao dịch (từ 01/12/2010 đến 09/12/2011).
+UnitPrice,float64,Đơn giá của một sản phẩm (đơn vị: bảng Anh - GBP).
+CustomerID,float64,Mã định danh khách hàng 5 chữ số (có khoảng 24.9% giá trị bị thiếu).
+Country,object (string),Tên quốc gia nơi khách hàng đặt hàng.

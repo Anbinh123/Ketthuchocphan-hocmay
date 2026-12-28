@@ -1,0 +1,12 @@
+Van_De,So_Luong,Ty_Le,Tac_Dong_Den_Mo_Hinh
+Bản ghi trùng lặp hoàn toàn,5268,0.97%,Làm lệch tần suất xuất hiện sản phẩm
+Thiếu tên sản phẩm (Description),1454,0.27%,Không thể đưa vào giỏ hàng/luật kết hợp
+Thiếu mã khách hàng (CustomerID),135080,24.93%,Vẫn phân tích được theo hóa đơn (InvoiceNo)
+Hóa đơn bị hủy (tiền tố 'C'),9288,1.71%,Không phản ánh hành vi mua thực tế
+Số lượng <= 0 (Quantity <= 0),10624,1.96%,Trả hàng hoặc ghi nhận lỗi kho
+Đơn giá <= 0 (UnitPrice <= 0),2517,0.46%,Hàng tặng/điều chỉnh kế toán/lỗi nhập
+"Mã không phải sản phẩm (POST, DOT, M...)",2995,0.55%,Gây nhiễu luật kết hợp giả (phí ship)
+Ngoại lai Quantity (IQR trên >0),56635,10.66%,Đơn sỉ cực lớn (>27 sp/dòng)
+Ngoại lai UnitPrice (IQR trên >0),39625,7.35%,Phí/sản phẩm giá rất cao
+Lặp dòng cùng SP trong 1 hóa đơn,10869,2.01%,Cần nhị phân hóa (presence 0/1) khi tạo giỏ
+Mất cân bằng thị trường (UK),495478,91.43%,"Ngoài UK chỉ có 46,431 dòng (8.57%)"
