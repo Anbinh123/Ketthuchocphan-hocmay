@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chợ Việt Thông Minh | Phân tích Giỏ hàng &amp; Gợi ý Mua kèm – Nhóm 23 ICTU</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-alt: #f0fdf4;
+      --surface-gray: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #059669;
+      --green-dark: #047857;
+      --green-soft: #d1fae5;
+      --orange: #ea580c;
+      --orange-soft: #ffedd5;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 52px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #064e3b 0%, #059669 58%, #10b981 100%);
+      color: #fff;
+      padding: 24px 0 22px;
+      box-shadow: 0 4px 24px rgba(6, 78, 59, 0.22);
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+
+    .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.2px; }
+    .subtitle { color: #d1fae5; font-size: 14px; margin-top: 4px; max-width: 720px; }
+    .team-card {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      min-width: 260px;
+    }
+    .team-card strong { color: #fff; display: block; margin-bottom: 3px; }
+    .team-card div { color: #ecfdf5; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .kpi {
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-value { font-size: 22px; font-weight: 800; color: var(--green-dark); margin: 3px 0 1px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: var(--surface-alt); border-color: #a7f3d0; color: var(--green-dark); }
+    .tab-btn.active { background: var(--green); border-color: var(--green); color: #fff; box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28); }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .shop-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .shop-layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 17px; margin-bottom: 4px; }
+    .card-desc { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .preset-btn {
+      background: var(--orange-soft);
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover { background: #fed7aa; }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .search-box:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12); }
+
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .cat-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-gray);
+      color: #334155;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-pill.active { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .prod-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+    .prod-card:hover { border-color: #6ee7b7; background: #f0fdf4; transform: translateY(-1px); }
+    .prod-card.in-cart { border-color: var(--green); background: #ecfdf5; box-shadow: inset 0 0 0 1px var(--green); }
+    .prod-icon { font-size: 24px; line-height: 1; }
+    .prod-name { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 4px; line-height: 1.3; }
+    .prod-meta { font-size: 11px; color: var(--muted); }
+    .prod-action {
+      border: none;
+      border-radius: 8px;
+      padding: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      cursor: pointer;
+    }
+    .prod-card.in-cart .prod-action { background: var(--green); color: #fff; }
+
+    .sticky-col { position: sticky; top: 14px; }
+    .cart-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-height: 46px;
+      background: var(--surface-gray);
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      margin: 10px 0 12px;
+    }
+    .cart-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #064e3b;
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .cart-chip button {
+      background: none;
+      border: none;
+      color: #a7f3d0;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .cart-chip button:hover { color: #fff; }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      margin-top: 6px;
+    }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--green); }
+
+    .rec-list { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; }
+    .rec-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--orange);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      background: #fff;
+    }
+    .rec-title { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .rec-why { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .pill-green { background: var(--green-soft); color: var(--green-dark); }
+    .pill-orange { background: var(--orange-soft); color: #c2410c; }
+    .pill-blue { background: var(--blue-soft); color: #1d4ed8; }
+    .pill-red { background: #fee2e2; color: #b91c1c; }
+
+    .btn-add-sm {
+      border: 1px solid #a7f3d0;
+      background: var(--surface-alt);
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-add-sm:hover { background: var(--green); color: #fff; border-color: var(--green); }
+
+    .btn-clear {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-clear:hover { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
+    .empty { text-align: center; padding: 26px 14px; color: var(--muted); background: var(--surface-gray); border-radius: 10px; font-size: 13px; }
+
+    .filters-bar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 720px) { .filters-bar { grid-template-columns: 1fr; } }
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      background: #fff;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-gray); font-weight: 700; color: #334155; position: sticky; top: 0; white-space: nowrap; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:hover td { background: #f8fafc; }
+
+    .heat-cell {
+      text-align: center !important;
+      font-weight: 700;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+
+    .bar-group { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+    .bar-row { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; font-size: 12.5px; }
+    .bar-track { display: flex; flex-direction: column; gap: 4px; }
+    .bar-line { display: flex; align-items: center; gap: 8px; }
+    .bar-fill { height: 14px; border-radius: 999px; min-width: 6px; transition: width 0.3s ease; }
+    .bar-label { font-size: 11.5px; font-weight: 700; color: #334155; min-width: 125px; }
+
+    .note-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="hero-top">
+        <div>
+          <span class="badge">ICTU · Học phần Học máy · CNTT K22H · Nhóm 23</span>
+          <h1>🛒 Chợ Việt Thông Minh – Gợi ý Mua kèm Hằng ngày</h1>
+          <p class="subtitle">
+            Ứng dụng khai phá luật kết hợp (<strong>Apriori, ECLAT, FP-Growth</strong>) trên bộ dữ liệu thực tế
+            <strong>Groceries (9.835 hóa đơn, 169 mặt hàng Việt hóa)</strong> – mô phỏng trải nghiệm đi siêu thị hằng ngày của người Việt.
+          </p>
+        </div>
+        <div class="team-card">
+          <strong>GVHD: ThS. Nguyễn Tuấn Anh</strong>
+          <div>• Trần Văn Thực – DTC235200734</div>
+          <div>• Nguyễn Đức An Bình – DTC235200066</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="shop">🛒 Siêu thị &amp; Gợi ý mua kèm</button>
+      <button class="tab-btn" data-tab="rules">📋 Khám phá luật kết hợp</button>
+      <button class="tab-btn" data-tab="shelf">📊 Ma trận &amp; Sắp xếp quầy kệ</button>
+      <button class="tab-btn" data-tab="bench">⚡ So sánh 3 thuật toán (số đo thực)</button>
+    </nav>
+
+    <!-- TAB 1: VIETNAMESE SUPERMARKET DEMO -->
+    <section id="tab-shop" class="panel active">
+      <div class="shop-layout">
+        <div class="card">
+          <h2>Chọn sản phẩm người Việt hay mua hằng ngày</h2>
+          <p class="card-desc">Bấm vào sản phẩm để bỏ vào giỏ. Số % là tỷ lệ hóa đơn có chứa mặt hàng đó trong 9.835 giao dịch thực tế.</p>
+
+          <div class="preset-row">
+            <button class="preset-btn" data-preset="breakfast">🥐 Combo bữa sáng (Sữa tươi + Bánh mì)</button>
+            <button class="preset-btn" data-preset="market">🥬 Đi chợ nấu cơm (Rau củ + Trái cây NĐ)</button>
+            <button class="preset-btn" data-preset="healthy">🥛 Bữa phụ (Sữa tươi + Sữa chua)</button>
+            <button class="preset-btn" data-preset="party">🍻 Cuối tuần (Bia lon + Nước ngọt)</button>
+          </div>
+
+          <input type="search" class="search-box" id="prodSearch" placeholder="Tìm sản phẩm (VD: sữa, rau, bánh mì, trứng, thịt bò, cà phê, bia...)" />
+          <div class="cat-pills" id="catPills"></div>
+          <div class="product-grid" id="productGrid"></div>
+        </div>
+
+        <div class="sticky-col">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h2>Giỏ hàng của bạn (<span id="cartCount">0</span>)</h2>
+              <button class="btn-clear" id="clearCartBtn">Xóa tất cả</button>
+            </div>
+            <div class="cart-chips" id="cartChips"></div>
+
+            <div class="sliders">
+              <div>
+                <div class="slider-head"><span>Lift tối thiểu</span><span id="liftVal">1.30</span></div>
+                <input type="range" id="liftSlider" min="1.20" max="3.00" step="0.05" value="1.30" />
+              </div>
+              <div>
+                <div class="slider-head"><span>Confidence tối thiểu</span><span id="confVal">25%</span></div>
+                <input type="range" id="confSlider" min="0.18" max="0.60" step="0.01" value="0.25" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>✨ Thường được mua kèm</h2>
+            <p class="card-desc">Xếp hạng giảm dần theo chỉ số <strong>Lift</strong> (lọc bỏ gợi ý trùng hợp ngẫu nhiên).</p>
+            <div class="rec-list" id="recList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RULES EXPLORER -->
+    <section id="tab-rules" class="panel">
+      <div class="card">
+        <h2>Khám phá các luật kết hợp (Việt hóa 100%)</h2>
+        <p class="card-desc">Huấn luyện bằng <strong>FP-Growth</strong> trên tập Train (80% = 6.140 giỏ), kiểm chứng độc lập trên Test (20% = 1.536 giỏ).</p>
+
+        <div class="filters-bar">
+          <input type="search" class="search-box" style="margin-bottom:0;" id="ruleSearch" placeholder="Tìm theo tên thực phẩm (VD: Rau xanh, Sữa tươi, Sữa chua, Trái cây)..." />
+          <select id="rulePreset">
+            <option value="all">Tất cả luật demo (Lift ≥ 1,20; Conf ≥ 18%)</option>
+            <option value="base">Chuẩn báo cáo (Lift ≥ 1,30; Conf ≥ 25%)</option>
+            <option value="opt" selected>Luật tối ưu (Lift ≥ 1,50; Conf ≥ 25%)</option>
+          </select>
+          <select id="ruleSort">
+            <option value="lift">Sắp xếp: Lift (cao → thấp)</option>
+            <option value="confidence">Sắp xếp: Confidence (cao → thấp)</option>
+            <option value="support">Sắp xếp: Support (cao → thấp)</option>
+            <option value="test_lift">Sắp xếp: Lift Test (cao → thấp)</option>
+          </select>
+        </div>
+
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Hiển thị <strong id="ruleShown">0</strong> luật</div>
+        <div class="table-wrap" style="max-height:540px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nếu khách mua (X)</th>
+                <th>Thường mua kèm (Y)</th>
+                <th class="num">Support</th>
+                <th class="num">Confidence</th>
+                <th class="num">Lift (Train)</th>
+                <th class="num">Lift (Test)</th>
+                <th class="num">Conviction</th>
+                <th>Ổn định Test</th>
+              </tr>
+            </thead>
+            <tbody id="rulesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CO-OCCURRENCE MATRIX & SHELF LAYOUT -->
+    <section id="tab-shelf" class="panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>Ma trận đồng xuất hiện Top 8 thực phẩm thiết yếu</h2>
+          <p class="card-desc">Tỷ lệ (%) số hóa đơn chứa đồng thời cả hai mặt hàng trên 9.835 giao dịch (tương ứng Hình 3.2 trong báo cáo).</p>
+          <div class="table-wrap" id="coocWrap"></div>
+        </div>
+
+        <div class="card">
+          <h2>Đề xuất bố trí quầy kệ siêu thị Việt</h2>
+          <p class="card-desc">Chuyển hóa các luật kết hợp có Lift &amp; Support cao thành giải pháp bán lẻ thực tế (Bảng 3.7).</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cụm sản phẩm</th>
+                  <th>Gợi ý sắp xếp / Bán kèm</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>🥬 Rau củ + Trái cây NĐ → Rau xanh</strong><br><span class="pill pill-green">Lift cao · Conf mạnh</span></td>
+                  <td>Bố trí liền kề khu rau củ và trái cây nhiệt đới; gắn biển combo “Bữa ăn gia đình tươi ngon”.</td>
+                </tr>
+                <tr>
+                  <td><strong>🥛 Sữa chua + Sữa tươi → Rau xanh</strong><br><span class="pill pill-green">Liên kết chéo tốt</span></td>
+                  <td>Thiết kế lối đi liền mạch từ tủ mát sữa – sữa chua sang quầy rau tươi; gợi ý chéo trên app đi chợ.</td>
+                </tr>
+                <tr>
+                  <td><strong>🥐 Sữa tươi – Bánh mì – Sữa chua</strong><br><span class="pill pill-blue">Support 5,6%–5,7%</span></td>
+                  <td>Xếp thành cụm “Bữa sáng tiện lợi” gần lối vào hoặc đầu kệ nhằm tăng giá trị đơn hàng trung bình (AOV).</td>
+                </tr>
+                <tr>
+                  <td><strong>🥤 Nước ngọt – Bánh mì vs. Rau củ</strong><br><span class="pill pill-orange">Phân tách rõ</span></td>
+                  <td>Không đặt đồ uống có ga cạnh khu rau củ; ưu tiên trưng bày gần bánh mì và đồ ăn vặt.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REAL BENCHMARK -->
+    <section id="tab-bench" class="panel">
+      <div class="note-box">
+        <strong>📌 Số đo thực tế trên máy chạy:</strong> Tất cả giá trị thời gian (giây) và bộ nhớ đỉnh (MB) dưới đây được đo trực tiếp bằng <code>time.perf_counter()</code> và <code>tracemalloc</code> trên đúng <strong>6.140 giỏ hàng Train</strong> (<code>random_state = 42</code>). Nhóm có thể dùng trực tiếp để điền vào <strong>Bảng 3.4b</strong> của báo cáo!
+      </div>
+
+      <div class="card">
+        <h2>Bảng so sánh Thời gian chạy &amp; Bộ nhớ đỉnh theo ngưỡng min_support</h2>
+        <p class="card-desc">Cả 3 thuật toán cho ra số lượng tập phổ biến <strong>trùng khớp 100%</strong> ở mọi ngưỡng.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>min_support</th>
+                <th class="num">Số tập phổ biến</th>
+                <th class="num">Apriori (s / MB)</th>
+                <th class="num">ECLAT (s / MB)</th>
+                <th class="num">FP-Growth (s / MB)</th>
+              </tr>
+            </thead>
+            <tbody id="benchBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>So sánh Thời gian chạy (giây)</h2>
+          <p class="card-desc">Thanh ngắn hơn = chạy nhanh hơn.</p>
+          <div class="bar-group" id="timeBars"></div>
+        </div>
+        <div class="card">
+          <h2>So sánh Bộ nhớ đỉnh (MB)</h2>
+          <p class="card-desc">Thanh ngắn hơn = tiết kiệm RAM hơn.</p>
+          <div class="bar-group" id="memBars"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      data: null,
+      cart: ["root vegetables", "tropical fruit"],
+      category: "Tất cả",
+    };
+
+    const PRESETS = {
+      breakfast: ["whole milk", "rolls/buns"],
+      market: ["root vegetables", "tropical fruit"],
+      healthy: ["whole milk", "yogurt"],
+      party: ["canned beer", "soda"],
+    };
+
+    const fmtPct = (v, d = 1) => (Number(v) * 100).toFixed(d) + "%";
+    const fmtNum = (n) => Number(n).toLocaleString("vi-VN");
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function renderKPIs(s) {
+      const items = [
+        ["Hóa đơn thực tế", fmtNum(s.total_baskets), `${s.unique_items} mặt hàng Việt hóa`],
+        ["Giỏ ≥ 2 món (Train / Test)", `${fmtNum(s.train_baskets)} / ${fmtNum(s.test_baskets)}`, `Đã lọc ${fmtNum(s.single_item_baskets)} giỏ 1 món`],
+        ["Kích thước giỏ TB", `${s.avg_basket_size} món`, `Độ thưa dữ liệu: ${s.sparsity_pct}%`],
+        ["Luật chuẩn / Tối ưu", `${s.rules_conf25_lift130} / ${s.rules_conf25_lift150}`, `Lift TB tối ưu: ${s.opt_avg_lift}`],
+        ["Lift kiểm chứng Test", `${s.opt_test_avg_lift}`, `Giữ vững: ${fmtPct(s.opt_retention, 1)}`],
+      ];
+      document.getElementById("kpiGrid").innerHTML = items.map(([l, v, sub]) => `
+        <div class="kpi">
+          <div class="kpi-label">${esc(l)}</div>
+          <div class="kpi-value">${esc(v)}</div>
+          <div class="kpi-sub">${esc(sub)}</div>
+        </div>`).join("");
+    }
+
+    function renderCategories() {
+      const cats = ["Tất cả", ...new Set(state.data.products.map((p) => p.category))];
+      document.getElementById("catPills").innerHTML = cats.map((c) => `
+        <button class="cat-pill ${c === state.category ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>
+      `).join("");
+      document.querySelectorAll(".cat-pill").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.category = b.dataset.cat;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const q = fold(document.getElementById("prodSearch").value.trim());
+      const prods = state.data.products.filter((p) => {
+        if (state.category !== "Tất cả" && p.category !== state.category) return false;
+        if (q && !(fold(p.name).includes(q) || fold(p.raw).includes(q))) return false;
+        return true;
+      });
+      const cartSet = new Set(state.cart);
+      document.getElementById("productGrid").innerHTML = prods.slice(0, 80).map((p) => {
+        const inCart = cartSet.has(p.raw);
+        return `
+          <div class="prod-card ${inCart ? "in-cart" : ""}" data-raw="${esc(p.raw)}">
+            <div>
+              <div class="prod-icon">${p.icon}</div>
+              <div class="prod-name">${esc(p.name)}</div>
+              <div class="prod-meta">${(p.support * 100).toFixed(1)}% giỏ hàng · ${esc(p.category)}</div>
+            </div>
+            <button class="prod-action">${inCart ? "✓ Đã trong giỏ" : "+ Thêm vào giỏ"}</button>
+          </div>`;
+      }).join("");
+
+      document.querySelectorAll(".prod-card").forEach((card) => {
+        card.addEventListener("click", () => toggleCartItem(card.dataset.raw));
+      });
+    }
+
+    function toggleCartItem(raw) {
+      const idx = state.cart.indexOf(raw);
+      if (idx >= 0) state.cart.splice(idx, 1);
+      else state.cart.push(raw);
+      renderProducts();
+      renderCart();
+      fetchRecommendations();
+    }
+
+    function addCartItem(raw) {
+      if (!state.cart.includes(raw)) state.cart.push(raw);
+      renderProducts();
+      renderCart();
+      fetchRecommendations();
+    }
+
+    function renderCart() {
+      document.getElementById("cartCount").textContent = state.cart.length;
+      const box = document.getElementById("cartChips");
+      if (!state.cart.length) {
+        box.innerHTML = `<span style="color:var(--muted);font-size:12.5px;">Giỏ hàng đang trống. Chọn sản phẩm bên trái hoặc nhấn combo gợi ý nhanh.</span>`;
+        return;
+      }
+      const pmap = new Map(state.data.products.map((p) => [p.raw, p]));
+      box.innerHTML = state.cart.map((raw) => {
+        const p = pmap.get(raw) || { name: raw, icon: "🛒" };
+        return `<span class="cart-chip">${p.icon} ${esc(p.name)}<button data-rm="${esc(raw)}" title="Xóa">&times;</button></span>`;
+      }).join("");
+      box.querySelectorAll("button[data-rm]").forEach((b) => {
+        b.addEventListener("click", () => toggleCartItem(b.dataset.rm));
+      });
+    }
+
+    async function fetchRecommendations() {
+      const box = document.getElementById("recList");
+      if (!state.cart.length) {
+        box.innerHTML = `<div class="empty">Hãy thêm sản phẩm vào giỏ hàng để xem gợi ý mua kèm tự động!</div>`;
+        return;
+      }
+      const minLift = document.getElementById("liftSlider").value;
+      const minConf = document.getElementById("confSlider").value;
+      const qs = new URLSearchParams({ items: state.cart.join("|"), min_lift: minLift, min_conf: minConf });
+      const res = await fetch("/api/recommend?" + qs.toString());
+      const json = await res.json();
+
+      if (!json.recommendations.length) {
+        box.innerHTML = `<div class="empty">Chưa có luật nào khớp ngưỡng hiện tại. Bạn có thể kéo giảm thanh Lift/Confidence hoặc chọn thêm món như <strong>Sữa tươi</strong>, <strong>Rau củ</strong>.</div>`;
+        return;
+      }
+
+      box.innerHTML = json.recommendations.map((r) => `
+        <div class="rec-item">
+          <div>
+            <div class="rec-title">${r.icon} ${esc(r.name)}</div>
+            <div class="rec-why">
+              Vì giỏ có <strong>${esc(r.triggered_by.join(" + "))}</strong>:
+              khách có <strong>${(r.confidence * 100).toFixed(1)}%</strong> khả năng mua kèm (mạnh gấp <strong>${r.lift.toFixed(2)}×</strong> ngẫu nhiên).
+            </div>
+            <div class="pills">
+              <span class="pill pill-green">Lift: ${r.lift.toFixed(2)}</span>
+              <span class="pill ${r.generalized ? "pill-green" : "pill-red"}">Test Lift: ${r.test_lift.toFixed(2)}</span>
+              <span class="pill pill-blue">Conf: ${(r.confidence * 100).toFixed(1)}%</span>
+              <span class="pill pill-orange">Sup: ${(r.support * 100).toFixed(2)}%</span>
+            </div>
+          </div>
+          <button class="btn-add-sm" data-add="${esc(r.raw)}">+ Thêm</button>
+        </div>`).join("");
+
+      box.querySelectorAll("button[data-add]").forEach((b) => {
+        b.addEventListener("click", () => addCartItem(b.dataset.add));
+      });
+    }
+
+    function renderRules() {
+      const q = fold(document.getElementById("ruleSearch").value.trim());
+      const preset = document.getElementById("rulePreset").value;
+      const sortKey = document.getElementById("ruleSort").value;
+
+      let rows = state.data.rules.filter((r) => {
+        if (preset === "base" && !r.in_report_base) return false;
+        if (preset === "opt" && !r.in_report_opt) return false;
+        if (q && !(fold(r.ant_text).includes(q) || fold(r.con_text).includes(q))) return false;
+        return true;
+      });
+      rows.sort((a, b) => Number(b[sortKey]) - Number(a[sortKey]));
+      document.getElementById("ruleShown").textContent = rows.length;
+
+      document.getElementById("rulesBody").innerHTML = rows.slice(0, 150).map((r) => `
+        <tr>
+          <td>${esc(r.ant_text)}</td>
+          <td><strong>${esc(r.con_text)}</strong></td>
+          <td class="num">${fmtPct(r.support, 2)}</td>
+          <td class="num">${fmtPct(r.confidence, 1)}</td>
+          <td class="num"><strong>${r.lift.toFixed(2)}</strong></td>
+          <td class="num">${r.test_lift.toFixed(2)}</td>
+          <td class="num">${r.conviction.toFixed(2)}</td>
+          <td>${r.generalized ? '<span class="pill pill-green">Ổn định</span>' : '<span class="pill pill-red">Giảm</span>'}</td>
+        </tr>`).join("");
+    }
+
+    function renderCooccurrence() {
+      const labels = state.data.top8_labels;
+      const short = (s) => s.length > 16 ? s.slice(0, 15) + "…" : s;
+      let html = `<table><thead><tr><th>Sản phẩm</th>${labels.map((l) => `<th class="heat-cell" title="${esc(l)}">${esc(short(l))}</th>`).join("")}</tr></thead><tbody>`;
+      state.data.cooccurrence.forEach((row, i) => {
+        html += `<tr><th style="position:static;">${esc(short(row.item))}</th>`;
+        row.values.forEach((val, j) => {
+          const isDiag = i === j;
+          const alpha = isDiag ? 0.92 : Math.min(0.85, Math.max(0.06, val / 9.0));
+          const bg = isDiag ? `rgba(6, 78, 59, ${alpha})` : `rgba(5, 150, 105, ${alpha})`;
+          const color = (isDiag || val >= 4.5) ? "#fff" : "#0f172a";
+          html += `<td class="heat-cell" style="background:${bg};color:${color};" title="${esc(row.item)} + ${esc(labels[j])}: ${val}%">${val.toFixed(2)}%</td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById("coocWrap").innerHTML = html;
+    }
+
+    function renderBenchmark() {
+      const bench = state.data.benchmark;
+      document.getElementById("benchBody").innerHTML = bench.map((r) => `
+        <tr>
+          <td><strong>${(r.min_support * 100).toFixed(1)}%</strong> (${r.min_support})</td>
+          <td class="num">${fmtNum(r.n_itemsets)}</td>
+          <td class="num">${r.apriori_time_s.toFixed(3)} s / ${r.apriori_mem_mb.toFixed(2)} MB</td>
+          <td class="num">${r.eclat_time_s.toFixed(3)} s / ${r.eclat_mem_mb.toFixed(2)} MB</td>
+          <td class="num"><strong>${r.fpgrowth_time_s.toFixed(3)} s / ${r.fpgrowth_mem_mb.toFixed(2)} MB</strong></td>
+        </tr>`).join("");
+
+      const maxT = Math.max(...bench.flatMap((r) => [r.apriori_time_s, r.eclat_time_s, r.fpgrowth_time_s]));
+      const maxM = Math.max(...bench.flatMap((r) => [r.apriori_mem_mb, r.eclat_mem_mb, r.fpgrowth_mem_mb]));
+
+      document.getElementById("timeBars").innerHTML = bench.map((r) => `
+        <div class="bar-row">
+          <strong>sup = ${r.min_support}</strong>
+          <div class="bar-track">
+            <div class="bar-line"><div class="bar-fill" style="width:${(r.apriori_time_s/maxT*100).toFixed(1)}%;background:#ef4444;"></div><span class="bar-label">Apriori: ${r.apriori_time_s.toFixed(3)}s</span></div>
+            <div class="bar-line"><div class="bar-fill" style="width:${(r.eclat_time_s/maxT*100).toFixed(1)}%;background:#f59e0b;"></div><span class="bar-label">ECLAT: ${r.eclat_time_s.toFixed(3)}s</span></div>
+            <div class="bar-line"><div class="bar-fill" style="width:${(r.fpgrowth_time_s/maxT*100).toFixed(1)}%;background:#059669;"></div><span class="bar-label">FP-Growth: ${r.fpgrowth_time_s.toFixed(3)}s</span></div>
+          </div>
+        </div>`).join("");
+
+      document.getElementById("memBars").innerHTML = bench.map((r) => `
+        <div class="bar-row">
+          <strong>sup = ${r.min_support}</strong>
+          <div class="bar-track">
+            <div class="bar-line"><div class="bar-fill" style="width:${(r.apriori_mem_mb/maxM*100).toFixed(1)}%;background:#ef4444;"></div><span class="bar-label">Apriori: ${r.apriori_mem_mb.toFixed(2)} MB</span></div>
+            <div class="bar-line"><div class="bar-fill" style="width:${(r.eclat_mem_mb/maxM*100).toFixed(1)}%;background:#f59e0b;"></div><span class="bar-label">ECLAT: ${r.eclat_mem_mb.toFixed(2)} MB</span></div>
+            <div class="bar-line"><div class="bar-fill" style="width:${(r.fpgrowth_mem_mb/maxM*100).toFixed(1)}%;background:#059669;"></div><span class="bar-label">FP-Growth: ${r.fpgrowth_mem_mb.toFixed(2)} MB</span></div>
+          </div>
+        </div>`).join("");
+    }
+
+    async function init() {
+      const res = await fetch("/api/data");
+      state.data = await res.json();
+
+      renderKPIs(state.data.stats);
+      renderCategories();
+      renderProducts();
+      renderCart();
+      fetchRecommendations();
+      renderRules();
+      renderCooccurrence();
+      renderBenchmark();
+
+      document.getElementById("prodSearch").addEventListener("input", renderProducts);
+      document.getElementById("clearCartBtn").addEventListener("click", () => {
+        state.cart = [];
+        renderProducts();
+        renderCart();
+        fetchRecommendations();
+      });
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.cart = [...PRESETS[btn.dataset.preset]];
+          renderProducts();
+          renderCart();
+          fetchRecommendations();
+        });
+      });
+
+      const liftSlider = document.getElementById("liftSlider");
+      const confSlider = document.getElementById("confSlider");
+      liftSlider.addEventListener("input", () => {
+        document.getElementById("liftVal").textContent = Number(liftSlider.value).toFixed(2);
+        fetchRecommendations();
+      });
+      confSlider.addEventListener("input", () => {
+        document.getElementById("confVal").textContent = Math.round(Number(confSlider.value) * 100) + "%";
+        fetchRecommendations();
+      });
+
+      ["ruleSearch", "rulePreset", "ruleSort"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderRules);
+        document.getElementById(id).addEventListener("change", renderRules);
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
